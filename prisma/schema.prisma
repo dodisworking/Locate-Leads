@@ -1,0 +1,58 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Search {
+  id            String     @id @default(cuid())
+  location      String
+  radius        Float
+  businessTypes String     // JSON array stored as string
+  createdAt     DateTime   @default(now())
+  businesses    Business[]
+}
+
+model Business {
+  id          String   @id @default(cuid())
+  placeId     String   @unique
+  name        String
+  address     String
+  phone       String?
+  email       String?
+  website     String?
+  rating      Float?
+  lat         Float?
+  lng         Float?
+  searchId    String
+  search      Search   @relation(fields: [searchId], references: [id], onDelete: Cascade)
+  emails      Email[]
+  createdAt   DateTime @default(now())
+}
+
+model Email {
+  id            String   @id @default(cuid())
+  businessId    String
+  business      Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  subject       String
+  body          String
+  sentAt        DateTime @default(now())
+  gmailThreadId String?  @unique
+  status        String   @default("sent") // "sent", "replied", "opened"
+  replies       Reply[]
+}
+
+model Reply {
+  id          String   @id @default(cuid())
+  emailId     String
+  email       Email    @relation(fields: [emailId], references: [id], onDelete: Cascade)
+  body        String
+  receivedAt  DateTime @default(now())
+  isPositive  Boolean  @default(false)
+}
